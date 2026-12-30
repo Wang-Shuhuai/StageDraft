@@ -1,0 +1,26 @@
+{
+ "task": "synthetic shape-caption matching only",
+ "train_pairs": 512,
+ "validation_pairs": 192,
+ "validation_accuracy": 0.9375,
+ "paired_ranking": 0.9791666865348816,
+ "encoder": "9fdffc58afc957d1a03a25b10dba0329ab15c2a3",
+ "mean": [
+  0.12374646961688995,
+  0.12997552752494812,
+  0.0828661322593689
+ ],
+ "scale": [
+  0.0593908354640007,
+  0.05834083631634712,
+  0.058626193553209305
+ ],
+ "weights": [
+  1.90114164352417,
+  2.6360433101654053,
+  1.949731707572937
+ ],
+ "bias": -1.5021498203277588,
+ "train_seed": 8421,
+ "val_seed": 10426
+}

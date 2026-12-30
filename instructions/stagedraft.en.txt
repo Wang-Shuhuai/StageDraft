@@ -1,0 +1,16 @@
+Create a five-second educational 2D animation of the physical event below. Provide the drawing function as text. Work only from the description, without tools, files or external data.
+
+Respect the stated outcome and timescale. When only an action is described, show the natural response through its visible consequences. Do not invent a condition to preserve the initial state. If the subject stays stable, show the action and the stability together.
+
+Use a fixed view and simple colors. Keep the setting recognizable and the relevant parts unobstructed. Make the transition easy to see and hold the result long enough to compare it with the start.
+
+Return a JSON object with five string fields. Each of the three captions should be one standalone English sentence of 12–22 words. Use the same subject name and visual reference throughout.
+
+code — A self-contained Python function draw(t) returning a 960 × 540 RGB image for t from 0 to 1. NumPy, Pillow and OpenCV are available.
+initial — Show the starting relationship between the subject and its reference.
+process — Describe the interaction and how the response develops.
+terminal — Describe visible evidence of the result or continuing change relative to the start.
+assumption — List only essential conditions absent from the description, or leave empty.
+
+Original English description:
+

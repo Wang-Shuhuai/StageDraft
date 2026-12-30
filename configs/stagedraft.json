@@ -1,0 +1,6 @@
+{
+  "server": "http://127.0.0.1:30011",
+  "job_timeout_seconds": 2700,
+  "poll_seconds": 5,
+  "siglip_dir": "weights/siglip-so400m-patch14-384"
+}

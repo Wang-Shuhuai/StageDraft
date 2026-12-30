@@ -1,0 +1,18 @@
+{
+  "anchors": [
+    "a winding country road",
+    "a library full of books",
+    "a crowded sports stadium",
+    "a photograph of a cat",
+    "a large city at night",
+    "a forest and mountain range",
+    "a bicycle beside a fence",
+    "a close view of a clock"
+  ],
+  "cues": [
+    "Frame the entire subject beside a fixed reference.",
+    "Keep the affected area visible through the change.",
+    "Show the result long enough to see it clearly."
+  ],
+  "prefix": "a simple two dimensional illustration of "
+}

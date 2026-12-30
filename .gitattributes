@@ -1,0 +1,7 @@
+*.py text eol=lf
+data/prompts/** -text
+instructions/** -text
+configs/** -text
+weights/*.json -text
+evaluation/** -text
+*.sh text eol=lf

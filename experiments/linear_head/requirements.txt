@@ -1,0 +1,5 @@
+-r requirements-core.txt
+torch>=2.2
+transformers>=4.46,<5
+tokenizers>=0.20
+huggingface_hub>=0.26,<1

@@ -1,0 +1,1 @@
+{"type": "object", "additionalProperties": false, "properties": {"code": {"type": "string"}, "initial": {"type": "string"}, "process": {"type": "string"}, "terminal": {"type": "string"}, "assumption": {"type": "string"}}, "required": ["code", "initial", "process", "terminal", "assumption"]}
