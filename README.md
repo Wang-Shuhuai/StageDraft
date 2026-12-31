@@ -11,17 +11,19 @@
   <sup>∗</sup> Corresponding authors
 </p>
 
-<p align="center"><a href="#motivation">Motivation</a> · <a href="#how-it-works">How it works</a> · <a href="#quick-start">Quick start</a> · <a href="evaluation/README.md">Evaluation guide</a></p>
+<p align="center"><a href="#video-showcase">Video Showcase</a> · <a href="#motivation">Motivation</a> · <a href="#how-it-works">How it works</a> · <a href="#quick-start">Quick start</a> · <a href="evaluation/README.md">Evaluation guide</a></p>
 
 StageDraft turns a text prompt into an animated 2D sketch and three captions describing the initial state, the interaction, and the outcome. A frozen SigLIP encoder and a small matching head compare the sketch with the captions. StageDraft uses the scores to adjust contour detail in each frame and add camera directions where needed. MiniMax-H3 then generates a video from the sketch and the text.
 
-## Peanut butter in space
+## Video Showcase
 
-The 2D sketch on the left guides the video on the right. As the lid lifts, the peanut butter stretches, separates, and floats away.
+<p align="center"><strong><a href="https://wang-shuhuai.github.io/StageDraft/#demo">Watch all 12 video demos</a></strong> · <a href="https://wang-shuhuai.github.io/StageDraft/#results">View benchmark results</a></p>
+
+**Peanut butter in space.** The 2D sketch on the left guides the generated video on the right. As the lid lifts, the peanut butter stretches, separates, and floats away.
 
 https://github.com/user-attachments/assets/7c0c843e-7148-4a23-bd3b-354dca097bef
 
-<p align="center"><a href="https://wang-shuhuai.github.io/StageDraft/?clip=V4#demo">Interactive comparison</a> · <a href="https://wang-shuhuai.github.io/StageDraft/videos/V4.mp4">Generated video (MP4)</a> · <a href="https://wang-shuhuai.github.io/StageDraft/#results">Benchmark results</a></p>
+<p align="center"><a href="https://wang-shuhuai.github.io/StageDraft/?clip=V4#demo">Interactive comparison</a> · <a href="https://wang-shuhuai.github.io/StageDraft/videos/V4.mp4">Generated video (MP4)</a></p>
 
 ## Motivation
 

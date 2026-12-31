@@ -11,19 +11,21 @@
   <sup>∗</sup> 通讯作者
 </p>
 
-<p align="center"><a href="#研究动机">研究动机</a> · <a href="#模型框架">模型框架</a> · <a href="#快速开始">快速开始</a> · <a href="evaluation/README.md">评测说明</a></p>
+<p align="center"><a href="#生成效果展示">生成效果展示</a> · <a href="#研究动机">研究动机</a> · <a href="#模型框架">模型框架</a> · <a href="#快速开始">快速开始</a> · <a href="evaluation/README.md">评测说明</a></p>
 
 StageDraft turns a text prompt into a 2D sketch and three stage captions. A frozen SigLIP encoder and a small matching head guide contour detail and filming cues. MiniMax-H3 then generates the video from the sketch and text.
 
 StageDraft 把英文描述转成二维草稿和初态、过程、终态三段文字。冻结的 SigLIP 编码器与匹配头对照草稿和描述，按需补充拍摄提示并调整逐帧轮廓细节。MiniMax-H3 使用草稿和提示词生成视频。
 
-## 失重下的花生酱
+## 生成效果展示
 
-左侧是二维草稿，右侧是由草稿引导生成的视频。随着罐盖抬起，花生酱逐渐拉伸、分离，漂向四周。
+<p align="center"><strong><a href="https://wang-shuhuai.github.io/StageDraft/zh.html#demo">观看全部 12 组演示</a></strong> · <a href="https://wang-shuhuai.github.io/StageDraft/zh.html#results">查看实验结果</a></p>
+
+**失重下的花生酱。** 左侧是二维草稿，右侧是由草稿引导生成的视频。随着罐盖抬起，花生酱逐渐拉伸、分离，漂向四周。
 
 https://github.com/user-attachments/assets/7c0c843e-7148-4a23-bd3b-354dca097bef
 
-<p align="center"><a href="https://wang-shuhuai.github.io/StageDraft/zh.html?clip=V4#demo">互动对比</a> · <a href="https://wang-shuhuai.github.io/StageDraft/videos/V4.mp4">生成视频（MP4）</a> · <a href="https://wang-shuhuai.github.io/StageDraft/zh.html#results">实验结果</a></p>
+<p align="center"><a href="https://wang-shuhuai.github.io/StageDraft/zh.html?clip=V4#demo">互动对比</a> · <a href="https://wang-shuhuai.github.io/StageDraft/videos/V4.mp4">生成视频（MP4）</a></p>
 
 ## 研究动机
 
