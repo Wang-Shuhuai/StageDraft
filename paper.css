@@ -3,6 +3,9 @@
 .brand img{height:auto}
 .mast h1{width:min(69vw,5.04em);padding:0}
 .mast h1 img{display:block;width:100%;height:auto;aspect-ratio:463.89/92}
+.mast h1.paper-title{width:100%}
+.mast .paper-title img{width:min(69vw,5.04em);margin-inline:auto}
+.paper-title span{display:block;max-width:min(92%,710px);margin:clamp(10px,1.25vw,16px) auto 0;color:#3d4454;font-size:clamp(1rem,1.62vw,1.48rem);font-weight:500;letter-spacing:-.015em;line-height:1.35;text-wrap:balance}
 footer .row{flex-wrap:wrap;row-gap:12px}
 @media(max-width:620px){
   footer .row{column-gap:16px;font-size:.86rem}
