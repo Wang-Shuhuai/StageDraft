@@ -442,8 +442,11 @@ function highlight(){
   let i=sections.reduce((k,s,j)=>s.getBoundingClientRect().top<=midpoint?j:k,0);
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-3)i=sections.length-1;
   navlinks.forEach((a,j)=>a.classList.toggle('current',j===i));
-  if(languageLink.hash!==navlinks[i].hash)languageLink.hash=navlinks[i].hash;
+  // A named destination must survive layout shifts and scrolling during navigation.
+  const target=location.hash||navlinks[i].hash;
+  if(languageLink.hash!==target)languageLink.hash=target;
 }
+window.addEventListener('hashchange',highlight);
 window.addEventListener('scroll',highlight,{passive:true});
 window.addEventListener('resize',highlight);
 window.addEventListener('load',highlight);
