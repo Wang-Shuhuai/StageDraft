@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/StageDraft-wordmark.svg" alt="StageDraft" width="345"></p>
 
-<h1 align="center">StageDraft · Stage Planning and 2D Sketching for Physical Video Generation</h1>
+<h1 align="center">StageDraft: A Stage-Wise Planning-Guided 2D Drafting Framework for Physical Video Generation</h1>
 
 <p align="center"><strong>English</strong> · <a href="README_ZH.md">中文版</a></p>
 
