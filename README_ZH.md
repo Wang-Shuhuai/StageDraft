@@ -11,7 +11,7 @@
   <sup>∗</sup> 通讯作者
 </p>
 
-<p align="center"><a href="#生成效果展示">生成效果展示</a> · <a href="#研究动机">研究动机</a> · <a href="#模型框架">模型框架</a> · <a href="#快速开始">快速开始</a> · <a href="evaluation/README.md">评测说明</a></p>
+<p align="center"><a href="#生成效果展示">生成效果展示</a> · <a href="#研究动机">研究动机</a> · <a href="#模型框架">模型框架</a> · <a href="#快速开始">快速开始</a> · <a href="evaluation/README_ZH.md">评测说明</a></p>
 
 StageDraft turns a text prompt into a 2D sketch and three stage captions. A frozen SigLIP encoder and a small matching head guide contour detail and filming cues. MiniMax-H3 then generates the video from the sketch and text.
 
@@ -88,7 +88,7 @@ python experiments/linear_head/fetch_siglip.py
 docker build -t stagedraft-renderer:local src/stagedraft/online
 ```
 
-已有编码器可跳过下载，通过 `STAGEDRAFT_SIGLIP_DIR` 或 `--siglip-dir` 指定目录。匹配头可直接使用，训练方法见[线性头训练](experiments/README.md)。
+已有编码器可跳过下载，通过 `STAGEDRAFT_SIGLIP_DIR` 或 `--siglip-dir` 指定目录。匹配头可直接使用，训练方法见[线性头训练](experiments/README_ZH.md)。
 
 ### 4. 准备草稿与提示词
 
@@ -104,7 +104,7 @@ python scripts/run.py online --dataset vbench2 --run-id run01 --prepare-only
 
 ### 5. 生成视频
 
-按[部署说明](weights/README.md)启动 MiniMax-H3 Ref2VA 服务。服务端和客户端必须能读取相同的草稿绝对路径。默认地址为 `http://127.0.0.1:30011`，也可在准备草稿前设置 `STAGEDRAFT_SERVER`。
+按[部署说明](weights/README_ZH.md)启动 MiniMax-H3 Ref2VA 服务。服务端和客户端必须能读取相同的草稿绝对路径。默认地址为 `http://127.0.0.1:30011`，也可在准备草稿前设置 `STAGEDRAFT_SERVER`。
 
 ```bash
 python scripts/run.py online --dataset vbench2 --run-id run01 --resume
@@ -116,13 +116,13 @@ python scripts/run.py online --dataset vbench2 --run-id run01 --resume
 
 ### 6. 评测本次成片
 
-按[评测说明](evaluation/README.md)配置 VBench 环境，指定本地 LLaVA-Video 模型目录。
+按[评测说明](evaluation/README_ZH.md)配置 VBench 环境，指定本地 LLaVA-Video 模型目录。
 
 ```bash
 python scripts/run.py evaluate --dataset vbench2 --run-id run01 --llava-dir /path/to/LLaVA-Video-7B-Qwen2
 ```
 
-全部 157 条成片都交给官方评测器。每类有效题数由本次评测决定，程序汇总三类通过率的宏平均。PhyGenBench 的 160 条成片使用外部评测器的 open 分数，操作见[评测说明](evaluation/README.md)。数据及代码来源见[来源说明](NOTICE.md)。
+全部 157 条成片都交给官方评测器。每类有效题数由本次评测决定，程序汇总三类通过率的宏平均。PhyGenBench 的 160 条成片使用外部评测器的 open 分数，操作见[评测说明](evaluation/README_ZH.md)。数据及代码来源见[来源说明](NOTICE.md)。
 
 ## 打包
 

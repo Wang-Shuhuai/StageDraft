@@ -6,7 +6,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 
 PATTERNS = [
-    "experiments/README.md", "evaluation/README.md", "evaluation/VBench-2.0/LICENSE",
+    "experiments/README.md", "experiments/README_ZH.md",
+    "evaluation/README.md", "evaluation/README_ZH.md", "evaluation/VBench-2.0/LICENSE",
     "evaluation/VBench-2.0/vbench2/__init__.py", "evaluation/VBench-2.0/vbench2/utils.py",
     "evaluation/VBench-2.0/vbench2/distributed.py", "evaluation/VBench-2.0/vbench2/mechanics.py",
     "evaluation/VBench-2.0/vbench2/thermotics.py", "evaluation/VBench-2.0/vbench2/material.py",
@@ -22,7 +23,8 @@ PATTERNS = [
     "weights/siglip_head.json",
     "experiments/linear_head/fetch_siglip.py", "experiments/linear_head/train_head.py",
     "experiments/linear_head/strings.json", "experiments/linear_head/requirements*.txt",
-    "weights/README.md", "scripts/run.py", "scripts/test.py", "scripts/package.py", "scripts/serve_minimax.sh",
+    "weights/README.md", "weights/README_ZH.md",
+    "scripts/run.py", "scripts/test.py", "scripts/package.py", "scripts/serve_minimax.sh",
     "tests/test_allocation.py", "tests/test_dataset.py", "tests/test_online.py",
     "tests/test_pipeline.py", "tests/test_report.py", "tests/test_siglip_local.py", "runs/.gitkeep",
 ]

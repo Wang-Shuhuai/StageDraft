@@ -1,25 +1,31 @@
-# 模型与服务
+# Models and services
 
-## SigLIP 图文匹配
+<p align="center"><strong>English</strong> · <a href="README_ZH.md">中文版</a></p>
 
-StageDraft 使用冻结的 [Google SigLIP SO400M Patch14 384](https://huggingface.co/google/siglip-so400m-patch14-384) 和[三特征线性头](siglip_head.json)。安装在线依赖后，在仓库根目录获取编码器。
+## SigLIP image–text matching
+
+StageDraft uses a frozen [Google SigLIP SO400M Patch14 384](https://huggingface.co/google/siglip-so400m-patch14-384) encoder and a [three-feature linear head](siglip_head.json). After installing the dependencies for online generation, run this command from the repository root to download the encoder.
 
 ```bash
 python experiments/linear_head/fetch_siglip.py
 ```
 
-脚本将模型和配置下载到 `weights/siglip-so400m-patch14-384/`。已有本地快照时，可设置 `STAGEDRAFT_SIGLIP_DIR` 或使用 `--siglip-dir PATH` 指向包含 `config.json`、`tokenizer.json` 和 `model.safetensors` 的目录。推理只读取本地模型。默认优先使用 CUDA，设置 `KD_SIGLIP_DEVICE=cpu` 可使用 CPU。
+The script saves the model and configuration to `weights/siglip-so400m-patch14-384/`. If you already have a local snapshot, set `STAGEDRAFT_SIGLIP_DIR` or use `--siglip-dir PATH` to point to the directory containing `config.json`, `tokenizer.json`, and `model.safetensors`.
 
-[匹配头训练说明](../experiments/README.md)给出了合成数据与训练命令。如需测试本地模型，可在准备好编码器后设置 `KD_TEST_SIGLIP=1` 并运行 `python scripts/test.py`。
+Inference uses only local model files. StageDraft uses CUDA when available. Set `KD_SIGLIP_DEVICE=cpu` to run on the CPU.
 
-## MiniMax-H3 视频生成
+The [matching head training guide](../experiments/README.md) describes the synthetic dataset and training commands. To test the local model after downloading the encoder, set `KD_TEST_SIGLIP=1` and run `python scripts/test.py`.
 
-从 [MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) 准备模型根目录下的 `model_index.json` 和完整的 `Ref2VA/`。默认模型目录是 `weights/MiniMax-H3/`。使用其他存储位置时，将 `MODEL_PATH` 指向以 `MiniMax-H3` 结尾的目录。
+## MiniMax-H3 video generation
 
-在已配置 SGLang 的 Linux 环境中启动四卡服务。部署环境可参考 [Video-Coder 的 MiniMax-H3 服务](https://github.com/CYWang735/Video-Coder/tree/main/Minimax-H3-server)。
+Download `model_index.json` and the entire `Ref2VA/` directory from the root of the [MiniMax-H3 model repository](https://huggingface.co/MiniMaxAI/MiniMax-H3). The default model directory is `weights/MiniMax-H3/`. If you store the model elsewhere, set `MODEL_PATH` to a directory named `MiniMax-H3`.
+
+On a Linux host with SGLang installed, start the server on four GPUs. See the [Video-Coder MiniMax-H3 server guide](https://github.com/CYWang735/Video-Coder/tree/main/Minimax-H3-server) for environment setup.
 
 ```bash
 bash scripts/serve_minimax.sh
 ```
 
-服务默认监听 `127.0.0.1:30011`，可用 `PORT` 修改端口。客户端使用 `STAGEDRAFT_SERVER` 或 `--server` 设置服务地址。服务端和客户端都要能读取同一绝对路径下的草稿。仅准备草稿时无需启动 MiniMax-H3。
+The server listens on `127.0.0.1:30011` by default. Set `PORT` to change the port. On the client, set `STAGEDRAFT_SERVER` or use `--server` to specify the server URL.
+
+The client and server must both be able to read each sketch at the same absolute path. You can prepare sketches without starting MiniMax-H3.

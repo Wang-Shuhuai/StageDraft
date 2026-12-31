@@ -1,6 +1,8 @@
-# 训练 SigLIP 线性匹配头
+# Training the SigLIP linear matching head
 
-生成视频时直接使用[随仓库提供的匹配头](../weights/siglip_head.json)。如需自行训练，先在仓库根目录准备依赖和 SigLIP 编码器。
+<p align="center"><strong>English</strong> · <a href="README_ZH.md">中文版</a></p>
+
+StageDraft uses the [bundled matching head](../weights/siglip_head.json) for video generation. To train your own head, run these commands from the repository root to install the dependencies, download the SigLIP encoder, and start training.
 
 ```bash
 python -m pip install -r experiments/linear_head/requirements.txt
@@ -8,6 +10,14 @@ python experiments/linear_head/fetch_siglip.py
 python experiments/linear_head/train_head.py --siglip weights/siglip-so400m-patch14-384 --device cpu --out runs/head.json
 ```
 
-[训练脚本](linear_head/train_head.py)冻结 SigLIP 编码器，在 256 张合成图上构造 512 对图文训练样本，另用 96 张合成图构造 192 对验证样本。每张图配有一条正确描述和一条颜色或形状不匹配的描述。线性头的三个输入分别是图文余弦相似度、与背景描述平均相似度的差值、与背景描述最高相似度的差值。
+The [training script](linear_head/train_head.py) keeps the SigLIP encoder frozen. It creates 512 training pairs from 256 synthetic images and 192 validation pairs from 96 separate synthetic images. Each image has two captions. One describes the image correctly, and the other gives the wrong color, shape, or both.
 
-输出文件包括特征归一化参数、线性权重、偏置和合成验证集指标。验证集评估颜色与形状匹配能力。视频的物理一致性另按[基准评测流程](../evaluation/README.md)测量。输出路径需指向新文件，训练不会覆盖已有匹配头。
+The linear head takes three features for each image–caption pair.
+
+1. The cosine similarity between the image and the caption.
+2. That similarity minus the mean similarity between the image and the background captions.
+3. That similarity minus the highest similarity between the image and any background caption.
+
+The output file contains the feature normalization parameters, linear weights, bias, and validation metrics. Choose a new file path for `--out`. The training script will not overwrite an existing matching head.
+
+The synthetic validation set measures how well the head matches colors and shapes. To assess the physical consistency of generated videos, follow the [benchmark evaluation guide](../evaluation/README.md).
