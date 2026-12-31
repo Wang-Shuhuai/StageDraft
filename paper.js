@@ -34,7 +34,9 @@
   const field = k => k==='avg' ? t('平均','Average') : label(k);
   const chart = $('#paper-chart');
   const selection = {v:'avg', p:'avg'};
-  let bench='v', view='bars';
+  let bench=params.get('bench')==='p'?'p':'v';
+  let view=params.get('view')==='table'?'table':'bars';
+  if(tables[bench].columns.includes(params.get('category')))selection[bench]=params.get('category');
 
   function draw() {
     const {columns,rows,number}=tables[bench];
@@ -86,19 +88,26 @@
     $('#chart-status').textContent=(isBars?title:name)+' · '+(isBars?format(main.values[col]):t('数据表','Table'));
     $('#measure-note').textContent=pass
       ? t('157 道题中有 132 道有效，StageDraft 通过 121 道。平均通过率按力学、热学和材料三类等权计算。',
-          'Of 157 prompts, 132 were valid and StageDraft passed 121. The average weights mechanics, thermal and materials equally.')
+          'Of 157 prompts, 132 were valid and StageDraft passed 121. The mean gives equal weight to the pass rates for mechanics, thermal physics, and materials.')
       : t('StageDraft 共评测 160 道题。单帧、多帧和整段视频的得分取平均，四舍五入后除以 3，再对四个类别的均分取平均。',
           'StageDraft was evaluated on 160 prompts. Single-frame, multi-frame and video ratings are averaged, rounded and divided by 3. The final score is the mean of four category averages.');
     $('#source-note').textContent=t('数据来自 StageDraft 论文表 '+number+'。基线引自 Wang et al. (2026a) 表 '+number+'。',
       'StageDraft, Table '+number+'. Baselines from Wang et al. (2026a), Table '+number+'.');
     if(isBars&&!reduced&&chart.animate)chart.animate([{opacity:.4,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
   }
-  $$('[data-bench]').forEach(b=>b.onclick=()=>{bench=b.dataset.bench;draw()});
-  $$('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;draw()});
-  $$('[data-category]').forEach(b=>b.onclick=()=>{selection[bench]=b.dataset.category;draw()});
+  function updateResults(){
+    setOptions({bench:bench==='v'?null:bench,view:view==='bars'?null:view,
+      category:selection[bench]==='avg'?null:selection[bench]});
+    draw();
+  }
+  $$('[data-bench]').forEach(b=>b.onclick=()=>{bench=b.dataset.bench;updateResults()});
+  $$('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;updateResults()});
+  $$('[data-category]').forEach(b=>b.onclick=()=>{selection[bench]=b.dataset.category;updateResults()});
   $('#play-example').onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
     if(show.mode!=='pair')show.setMode('pair');
+    setOptions({clip:'V4'});
     strip.select(reel.indexOf('V4'));
     if(location.hash!=='#demo')history.replaceState(null,'','#demo');
   };
@@ -170,22 +179,6 @@
     drag=null;
   });
   stage.addEventListener('pointercancel',()=>{drag=null});
-  function localizePaper(){
-    plates.forEach((img,i)=>{
-      img.dataset.zhAlt??=img.alt;
-      img.alt=en?[
-        'Top, side and oblique views of one instant compared with three stages of a jar opening in microgravity.',
-        'StageDraft plans the scene and sequence, adjusts contours and adds filming cues before MiniMax-H3 video generation.'
-      ][i]:img.dataset.zhAlt;
-      img.parentElement.setAttribute('aria-label',t('放大图 ','Enlarge Figure ')+(i+1));
-    });
-    for(const [b,cn,eng] of [[minus,'缩小','Zoom out'],[plus,'放大','Zoom in'],[$('#close-figure'),'关闭','Close'],
-          [$('#figure-prev'),'上一张','Previous figure'],[$('#figure-next'),'下一张','Next figure']])tip(b,t(cn,eng));
-    $('#view-switch').setAttribute('aria-label',t('展示方式','Display mode'));
-    $('.bench-select').setAttribute('aria-label',t('选择基准','Select benchmark'));
-    $('.chart-filters').setAttribute('aria-label',t('选择类别','Select category'));
-    draw();
-  }
-  document.addEventListener('stagedraft:language',localizePaper);
-  localizePaper();
+  $$('#figure-view button[aria-label]').forEach(b=>b.title=b.getAttribute('aria-label'));
+  draw();
 })();

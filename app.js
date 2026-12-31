@@ -1,16 +1,25 @@
 'use strict';
 const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q));
-const store={
-  get(k,def){try{return JSON.parse(localStorage.getItem('StageDraft.317.'+k))??def}catch{return def}},
-  set(k,v){try{localStorage.setItem('StageDraft.317.'+k,JSON.stringify(v));return true}catch{return false}}
-};
-let en=store.get('language','zh')==='en';
+const en=document.documentElement.lang==='en';
+const languageLink=$('#language a');
+const params=new URLSearchParams(location.search);
+languageLink.search=location.search;
+// Keep a shared demo or benchmark selection when switching languages.
+function setOptions(options){
+  for(const [key,value] of Object.entries(options)){
+    if(value)params.set(key,value);
+    else params.delete(key);
+  }
+  const url=new URL(location.href);
+  url.search=params.toString();
+  history.replaceState(history.state,'',url);
+  languageLink.search=url.search;
+}
 const t=(cn,eng)=>en?eng:cn;
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const icoPaths={
   close:'<path d="M6 6l12 12M6 18 18 6"/>',
   menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
-  globe:'<circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.1" ry="9.3"/><path d="M3 12h18"/>',
   pause:'<path d="M6.3 4.7h3.4v14.6H6.3zm8 0h3.4v14.6h-3.4z" fill="currentColor" stroke-width="1.2"/>',
   play:'<path d="M6.3 4.2v15.6L19.2 12z" fill="currentColor" stroke-width="1.5"/>',
   prev:'<path d="m15 5-7 7 7 7"/>',next:'<path d="m9 5 7 7-7 7"/>',
@@ -25,7 +34,6 @@ const icoPaths={
 };
 const icon=name=>`<svg class="ico" viewBox="0 0 24 24" focusable="false" aria-hidden="true">${icoPaths[name]}</svg>`;
 $$('i[data-icon]').forEach(n=>n.outerHTML=icon(n.dataset.icon));
-$$('[data-en]').forEach(n=>n.dataset.zh=n.textContent);
 const dict={all:['全部','All'],m:['力学','Mechanics'],t:['热学','Thermal'],s:['材料','Materials'],o:['光学','Optics'],pass:['通过','Pass'],fail:['未过','Fail'],excluded:['排除','Excluded']};
 const label=k=>dict[k]?dict[k][Number(en)]:k+' / 3';
 const clips=[
@@ -91,7 +99,7 @@ const clips=[
  ]
 ];
 const reel=clips.map(c=>c[0]);
-let featured=reel[0];
+let featured=reel.includes(params.get('clip'))?params.get('clip'):reel[0];
 const tip=(el,txt)=>{el.title=txt;el.setAttribute('aria-label',txt)};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 class Player{
@@ -156,6 +164,12 @@ class Player{
   localize(){
     const q=this.q;
     q('.draft .label span').textContent=t('二维草稿','2D sketch');q('.render .label span').textContent=t('生成视频','Generated video');
+    const clip=clips.find(c=>c[0]===this.id);
+    if(clip){
+      const title=clip[en?2:1];
+      this.d.setAttribute('aria-label',title+' · '+q('.draft .label span').textContent);
+      this.v.setAttribute('aria-label',title+' · '+q('.render .label span').textContent);
+    }
     const wipe=this.mode==='wipe',solo=this.mode==='single';
     const name=wipe?t('并排对比','Side by side'):t('滑动对比','Compare');
     q('.compare').innerHTML=icon(wipe?'pair':'mix')+'<span>'+name+'</span>';
@@ -242,7 +256,11 @@ class Player{
     const label=`0:0${this.time.toFixed(1)}<span> / 0:0${dur.toFixed(1)}</span>`;
     if(this.lastLabel!==label){this.q('.time').innerHTML=label;this.lastLabel=label}
   }
-  restart(){step(1)}
+  restart(){
+    // A direct link repeats its example until the viewer chooses another clip.
+    if(params.get('clip')!==this.id)return step(1);
+    this.halt();this.jump(0);this.resume();
+  }
   track(){
     if(!this.playing)return;
     this.time=this.v.currentTime;
@@ -393,6 +411,7 @@ class FilmStrip{
 }
 strip=new FilmStrip($('#film'));
 function showCase(id,autoplay){
+  if(params.has('clip')&&params.get('clip')!==id)setOptions({clip:null});
   strip.change(id);featured=id;show.load(id,autoplay);
 }
 
@@ -407,14 +426,6 @@ document.addEventListener('keydown',e=>{
   }
   if(e.code==='Space'&&!e.target.closest('button,a,summary')){e.preventDefault();show.toggle()}
 });
-function translate(){
-  document.documentElement.lang=en?'en':'zh-CN';
-  document.title=t('StageDraft · 物理视频生成','StageDraft · Physical Video Generation');
-  $$('[data-en]').forEach(el=>el.textContent=en?el.dataset.en:el.dataset.zh);
-  $('#language span').textContent=t('EN','中文');tip($('#language'),t('English','切换到中文'));
-  show.localize();strip.localize();document.dispatchEvent(new Event('stagedraft:language'));
-}
-$('#language').onclick=()=>{en=!en;store.set('language',en?'en':'zh');translate()};
 const menu=$('#menu'),nav=$('#nav');
 function togglemenu(visible){
   nav.classList.toggle('revealed',visible);menu.setAttribute('aria-expanded',visible);menu.innerHTML=icon(visible?'close':'menu');
@@ -427,8 +438,9 @@ function highlight(){
   let i=sections.reduce((k,s,j)=>s.getBoundingClientRect().top<=Math.max(110,innerHeight*.22)?j:k,0);
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-3)i=sections.length-1;
   navlinks.forEach((a,j)=>a.classList.toggle('current',j===i));
+  if(languageLink.hash!==navlinks[i].hash)languageLink.hash=navlinks[i].hash;
 }
 window.addEventListener('scroll',highlight,{passive:true});
 window.addEventListener('resize',highlight);
 window.addEventListener('load',highlight);
-translate();showCase(featured,!reduced);highlight();
+strip.localize();showCase(featured,!reduced);highlight();
