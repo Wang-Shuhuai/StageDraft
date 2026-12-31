@@ -97,7 +97,7 @@
   }
   function updateResults(){
     setOptions({bench:bench==='v'?null:bench,view:view==='bars'?null:view,
-      category:selection[bench]==='avg'?null:selection[bench]});
+      category:selection[bench]==='avg'?null:selection[bench]},'#results');
     draw();
   }
   $$('[data-bench]').forEach(b=>b.onclick=()=>{bench=b.dataset.bench;updateResults()});
@@ -107,9 +107,8 @@
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
     if(show.mode!=='pair')show.setMode('pair');
-    setOptions({clip:'V4'});
+    setOptions({clip:'V4'},'#demo');
     strip.select(reel.indexOf('V4'));
-    if(location.hash!=='#demo')history.replaceState(null,'','#demo');
   };
 
   const plates=$$('.plate-image img'), viewer=$('#figure-view');

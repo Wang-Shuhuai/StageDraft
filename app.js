@@ -5,15 +5,17 @@ const languageLink=$('#language a');
 const params=new URLSearchParams(location.search);
 languageLink.search=location.search;
 // Keep a shared demo or benchmark selection when switching languages.
-function setOptions(options){
+function setOptions(options,section){
   for(const [key,value] of Object.entries(options)){
     if(value)params.set(key,value);
     else params.delete(key);
   }
   const url=new URL(location.href);
   url.search=params.toString();
+  url.hash=section;
   history.replaceState(history.state,'',url);
   languageLink.search=url.search;
+  languageLink.hash=section;
 }
 const t=(cn,eng)=>en?eng:cn;
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -411,7 +413,7 @@ class FilmStrip{
 }
 strip=new FilmStrip($('#film'));
 function showCase(id,autoplay){
-  if(params.has('clip')&&params.get('clip')!==id)setOptions({clip:null});
+  if(params.has('clip')&&params.get('clip')!==id)setOptions({clip:null},'#demo');
   strip.change(id);featured=id;show.load(id,autoplay);
 }
 
@@ -435,7 +437,9 @@ menu.onclick=()=>togglemenu(!nav.classList.contains('revealed'));
 document.addEventListener('click',e=>{if(!e.composedPath().includes(menu)&&nav.classList.contains('revealed'))togglemenu(false)});
 const navlinks=$$('#nav a'),sections=navlinks.map(l=>$(l.hash));
 function highlight(){
-  let i=sections.reduce((k,s,j)=>s.getBoundingClientRect().top<=Math.max(110,innerHeight*.22)?j:k,0);
+  // Use the center of the visible content even when a shorter chart changes the scroll position.
+  const midpoint=($('#topbar').getBoundingClientRect().bottom+innerHeight)/2;
+  let i=sections.reduce((k,s,j)=>s.getBoundingClientRect().top<=midpoint?j:k,0);
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-3)i=sections.length-1;
   navlinks.forEach((a,j)=>a.classList.toggle('current',j===i));
   if(languageLink.hash!==navlinks[i].hash)languageLink.hash=navlinks[i].hash;
