@@ -1,48 +1,48 @@
 <p align="center"><img src="assets/StageDraft-wordmark.svg" alt="StageDraft" width="345"></p>
 
-<h1 align="center">StageDraft · 以阶段规划引导二维草稿绘制的物理视频生成框架</h1>
+<h1 align="center">StageDraft · Stage Planning and 2D Sketching for Physical Video Generation</h1>
+
+<p align="center"><strong>English</strong> · <a href="README_ZH.md">中文版</a></p>
 
 <p align="center">Shuhuai Wang<sup>1,2</sup> · Jingtong Zhao<sup>1,2</sup> · Jiang Liu<sup>1,3</sup> · Han Fang<sup>1</sup> · Zhiyu Lin<sup>1</sup> · Ruizhi Chen<sup>1,∗</sup> · Hao Sun<sup>1,∗</sup></p>
 <p align="center">
   <sup>1</sup> Xingchen AGI Lab, China Telecom Artificial Intelligence Technology (Beijing) Co., Ltd.<br>
   <sup>2</sup> Beijing University of Posts and Telecommunications &nbsp; · &nbsp; <sup>3</sup> Xi’an Jiaotong University<br>
-  <sup>∗</sup> 通讯作者
+  <sup>∗</sup> Corresponding authors
 </p>
 
-<p align="center"><a href="#研究动机">研究动机</a> · <a href="#模型框架">模型框架</a> · <a href="#快速开始">快速开始</a> · <a href="evaluation/README.md">评测说明</a></p>
+<p align="center"><a href="#motivation">Motivation</a> · <a href="#how-it-works">How it works</a> · <a href="#quick-start">Quick start</a> · <a href="evaluation/README.md">Evaluation guide</a></p>
 
-StageDraft turns a text prompt into a 2D sketch and three stage captions. A frozen SigLIP encoder and a small matching head guide contour detail and filming cues. MiniMax-H3 then generates the video from the sketch and text.
+StageDraft turns a text prompt into an animated 2D sketch and three captions describing the initial state, the interaction, and the outcome. A frozen SigLIP encoder and a small matching head compare the sketch with the captions. StageDraft uses the scores to adjust contour detail in each frame and add camera directions where needed. MiniMax-H3 then generates a video from the sketch and the text.
 
-StageDraft 把英文描述转成二维草稿和初态、过程、终态三段文字。冻结的 SigLIP 编码器与匹配头对照草稿和描述，按需补充拍摄提示并调整逐帧轮廓细节。MiniMax-H3 使用草稿和提示词生成视频。
-
-## 研究动机
+## Motivation
 
 <p align="center">
-  <a href="assets/motivation.png"><img src="assets/motivation.png" width="100%" alt="从不同角度观察开罐瞬间，与固定视角下花生酱从密封到拉伸再到分散的连续画面对比"></a>
+  <a href="assets/motivation.png"><img src="assets/motivation.png" width="100%" alt="Different camera angles on a jar of peanut butter, compared with a fixed view that shows the jar opening and the peanut butter stretching and drifting apart."></a>
 </p>
 
-**图 1 · 取景如何影响物理过程的可见性。** 俯视时，罐盖挡住了花生酱。侧面取景太近，抬起的罐盖又会移出画面。StageDraft 先在二维草稿中安排罐口和罐盖的位置，让两者始终同框，便于观察花生酱如何拉伸、分离并漂散。
+**Figure 1 · How framing affects what we can see.** From above, the lid hides the peanut butter. In a tight side view, the lid moves out of frame as it rises. StageDraft plans the positions of the lid and jar rim in the 2D sketch so both stay in view as the peanut butter stretches, separates, and drifts apart.
 
-## 模型框架
+## How it works
 
 <p align="center">
-  <a href="assets/framework.png"><img src="assets/framework.png" width="100%" alt="StageDraft 联合规划画面布局和事件阶段，调整草稿轮廓并补充拍摄提示，再由 MiniMax-H3 生成视频"></a>
+  <a href="assets/framework.png"><img src="assets/framework.png" width="100%" alt="StageDraft plans the scene layout and event stages, refines the sketch contours, and adds camera directions before MiniMax-H3 generates the video."></a>
 </p>
 
-**图 2 · StageDraft 的生成流程。** 以开罐为例，二维草稿确定罐盖和罐口在画面中的位置，三段文字分别描述密封、拉伸和漂散。两者共同引导视频生成。
+**Figure 2 · The StageDraft pipeline.** In the jar example, the sketch places the lid and jar rim in the frame. The three captions describe the sealed jar, the stretching peanut butter, and its dispersal. The sketch and captions guide video generation together.
 
-1. [规划器](src/stagedraft/online/planner.py)将[绘图指令](instructions/stagedraft.en.txt)与原题交给语言模型，生成符合[格式要求](instructions/plan.schema.json)的绘图程序和三段描述。
-2. [渲染器](src/stagedraft/online/render.py)绘制 120 帧草稿。[SigLIP](src/stagedraft/online/siglip.py)从中选取 13 帧，比较画面与各阶段描述。
-3. [条件生成模块](src/stagedraft/online/adaptive_constraints.py)根据匹配分数补充拍摄提示，在保持整段平均轮廓权重的前提下分配逐帧权重。
-4. [MiniMax 客户端](src/stagedraft/minimax.py)按[生成配置](configs/minimax_h3.json)提交草稿和提示词，每题生成一条视频。
+1. The [planner](src/stagedraft/online/planner.py) sends the original prompt and [drawing instructions](instructions/stagedraft.en.txt) to a language model. The model returns a drawing program and three captions that follow the [JSON schema](instructions/plan.schema.json).
+2. The [renderer](src/stagedraft/online/render.py) draws a 120-frame sketch. [SigLIP](src/stagedraft/online/siglip.py) compares 13 sampled frames with the three captions.
+3. The [conditioning module](src/stagedraft/online/adaptive_constraints.py) uses the match scores to add camera directions and adjust the contour weights for individual frames while keeping the average weight across the sketch unchanged.
+4. The [MiniMax client](src/stagedraft/minimax.py) submits the sketch and text using the [generation settings](configs/minimax_h3.json). MiniMax-H3 generates one video per prompt.
 
-## 快速开始
+## Quick start
 
-仓库包含[匹配头](weights/siglip_head.json)、生成代码、VBench 三个物理维度的官方评测代码及 PhyGenBench 汇总工具。题库和大型模型单独下载。每次实验从原题生成视频，再评测本次成片。
+This repository includes the [matching head](weights/siglip_head.json), video generation code, official evaluators for three VBench physics dimensions, and tools for aggregating PhyGenBench scores. Download the benchmark prompts and large model checkpoints separately. Each run generates videos from the original prompts and evaluates the videos from that run.
 
-### 1. 安装环境
+### 1. Install dependencies
 
-在仓库根目录使用 Python 3.10 或更高版本，安装依赖并运行离线测试。
+Use Python 3.10 or later. From the repository root, install the dependencies, check the command-line options, and run the offline tests.
 
 ```bash
 python -m pip install -e ".[online]"
@@ -50,68 +50,72 @@ python scripts/run.py --help
 python scripts/test.py
 ```
 
-### 2. 下载题库
+### 2. Download the benchmark prompts
 
-在仓库根目录运行以下命令，从两个基准的官方仓库下载固定版本的题库并生成本地输入文件。这一步只需要 Python 标准库。
+Run the following command from the repository root to download pinned versions of both benchmarks from their official repositories and prepare the local input files. This step uses only the Python standard library.
 
 ```bash
 python scripts/run.py download
 ```
 
-| 基准 | 官方文件 | 仅下载该基准 |
+| Benchmark | Official file | Download only this benchmark |
 | --- | --- | --- |
 | VBench-2.0 | [VBench2_full_info.json](https://raw.githubusercontent.com/Vchitect/VBench/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/VBench-2.0/vbench2/VBench2_full_info.json) | `python scripts/run.py download --dataset vbench2` |
 | PhyGenBench | [prompts.json](https://raw.githubusercontent.com/PhyGenBench/PhyGenBench/6afd52f9060bb232cfab1668459010f13bb3de0d/PhyGenBench/prompts.json) | `python scripts/run.py download --dataset phygenbench` |
 
-VBench 取力学、热学、材料全部 157 题和对应的 290 个辅助问题。PhyGenBench 取全部 160 题。程序将原题写到 `data/prompts/`，分类和评测用辅助问题写到 `evaluation/` 下。这些文件均已排除在 Git 和发布包之外。
+For VBench-2.0, the downloader selects all 157 prompts and 290 auxiliary questions across Mechanics, Thermotics, and Material. For PhyGenBench, it selects all 160 prompts. It writes the original prompts to `data/prompts/` and the category labels and auxiliary questions to `evaluation/`. Git and the release archive exclude these files.
 
-离线使用时，点击上表链接下载所需 JSON，保留原文件名并放入同一目录。运行 `python scripts/run.py download --from-dir /path/to/json` 导入。只准备了一个文件时，加上对应的 `--dataset` 参数。
+For offline use, download the JSON files from the table and put them in the same directory with their original filenames. Import them with `python scripts/run.py download --from-dir /path/to/json`. If you have only one file, add the corresponding `--dataset` option.
 
-### 3. 准备 SigLIP 与绘图环境
+### 3. Set up SigLIP and the renderer
 
-下载 [Google SigLIP](https://huggingface.co/google/siglip-so400m-patch14-384) 并构建隔离执行绘图程序的 Docker 镜像。
+Download [Google SigLIP](https://huggingface.co/google/siglip-so400m-patch14-384) and build the Docker image that runs drawing programs in isolation.
 
 ```bash
 python experiments/linear_head/fetch_siglip.py
 docker build -t stagedraft-renderer:local src/stagedraft/online
 ```
 
-已有编码器可跳过下载，通过 `STAGEDRAFT_SIGLIP_DIR` 或 `--siglip-dir` 指定目录。匹配头可直接使用，训练方法见[线性头训练](experiments/README.md)。
+If you already have the encoder, skip the download and point `STAGEDRAFT_SIGLIP_DIR` or `--siglip-dir` to its directory. The bundled matching head is ready to use. To train your own, see the [linear head training guide](experiments/README.md).
 
-### 4. 准备草稿与提示词
+### 4. Prepare the sketches and prompts
 
-复制 [.env.example](.env.example) 为本地 `.env`，填写 `PLANNER_BASE_URL`、`PLANNER_API_KEY` 和 `PLANNER_MODEL`。规划服务须支持 Chat Completions 和 JSON Schema 输出。程序会在基础地址后追加 `/chat/completions`。请勿提交密钥。
+Copy [.env.example](.env.example) to a local `.env` file and set `PLANNER_BASE_URL`, `PLANNER_API_KEY`, and `PLANNER_MODEL`. The planner service must support Chat Completions and JSON Schema output. StageDraft appends `/chat/completions` to the base URL. Keep your API key out of version control.
 
-以下命令对 VBench 三个物理维度的 157 条原题调用规划服务、渲染草稿并运行 SigLIP，完成后停在提交 MiniMax 之前。处理 PhyGenBench 的 160 条原题时，将数据集改为 `phygenbench`。
+The following command calls the planner, renders sketches, and runs SigLIP for all 157 VBench physics prompts. It stops before sending anything to MiniMax-H3. To process all 160 PhyGenBench prompts, change the dataset to `phygenbench`.
 
 ```bash
 python scripts/run.py online --dataset vbench2 --run-id run01 --prepare-only
 ```
 
-每题只保存提交给 MiniMax-H3 的草稿 `draft.mp4` 和提示词 `prompt.txt`，位于 `runs/online/run01/vbench2/conditions/<题号>/`。绘图程序、匹配分数和逐帧权重仅在内存中计算。
+For each prompt, StageDraft saves only the two inputs to MiniMax-H3, `draft.mp4` and `prompt.txt`, in `runs/online/run01/vbench2/conditions/<prompt-id>/`. The drawing program, match scores, and per-frame weights stay in memory.
 
-### 5. 生成视频
+### 5. Generate videos
 
-按[部署说明](weights/README.md)启动 MiniMax-H3 Ref2VA 服务。服务端和客户端必须能读取相同的草稿绝对路径。默认地址为 `http://127.0.0.1:30011`，也可在准备草稿前设置 `STAGEDRAFT_SERVER`。
+Follow the [deployment guide](weights/README.md) to start the MiniMax-H3 Ref2VA server. The client and server must both be able to read each sketch at the same absolute path. The default server URL is `http://127.0.0.1:30011`. To use a different URL, set `STAGEDRAFT_SERVER` before preparing the sketches.
 
 ```bash
 python scripts/run.py online --dataset vbench2 --run-id run01 --resume
 ```
 
-`--resume` 根据本批次的 `run.json` 复用已有草稿并继续生成。该文件只保存续跑需要的配置、文件大小与修改时间、当前任务状态和任务编号。请保持模型、配置和服务地址一致，续跑前不要改动输入文件。成片保存在 `final/`，完整批次生成后会写出 `handoff.json`。
+The `--resume` option uses the batch’s `run.json` to reuse existing sketches and continue generation. This file records only the configuration, file sizes and modification times, task status, and task IDs needed to resume the run. Keep the model, configuration, and server URL the same, and leave the input files unchanged.
 
-如果服务已经就绪，可在新运行中直接执行第 4 步命令并省略 `--prepare-only`，一次完成全部流程。
+StageDraft saves completed videos in `final/` and writes `handoff.json` once the entire batch is complete.
 
-### 6. 评测本次成片
+If the server is already running, you can prepare sketches and generate videos in one pass. Start a new run with the command in step 4 and omit `--prepare-only`.
 
-按[评测说明](evaluation/README.md)配置 VBench 环境，指定本地 LLaVA-Video 模型目录。
+### 6. Evaluate the generated videos
+
+Follow the [evaluation guide](evaluation/README.md) to set up the VBench environment, then specify your local LLaVA-Video model directory.
 
 ```bash
 python scripts/run.py evaluate --dataset vbench2 --run-id run01 --llava-dir /path/to/LLaVA-Video-7B-Qwen2
 ```
 
-全部 157 条成片都交给官方评测器。每类有效题数由本次评测决定，程序汇总三类通过率的宏平均。PhyGenBench 的 160 条成片使用外部评测器的 open 分数，操作见[评测说明](evaluation/README.md)。数据及代码来源见[来源说明](NOTICE.md)。
+The official VBench evaluators process all 157 videos. The number of valid results in each dimension depends on the run. StageDraft reports the macro-average of the three pass rates.
 
-## 打包
+For the 160 PhyGenBench videos, use the `open` scores from the external evaluator. The [evaluation guide](evaluation/README.md) explains how to import and aggregate them. See [NOTICE.md](NOTICE.md) for data and code sources.
 
-运行 `python scripts/package.py --out ../StageDraft-GitHub.zip` 可将源码、配置、文档、两张论文插图、测试和匹配头打包到一个新文件。
+## Packaging
+
+Run `python scripts/package.py --out ../StageDraft-GitHub.zip` to create a new ZIP archive containing the source code, configuration files, documentation in both languages, both figures from the paper, tests, and matching head.

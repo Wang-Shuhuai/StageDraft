@@ -12,7 +12,7 @@
 python scripts/run.py evaluate --dataset vbench2 --run-id run01 --llava-dir /path/to/LLaVA-Video-7B-Qwen2
 ```
 
-已在 Hugging Face 本地缓存中下载上述版本时，可省略 `--llava-dir`。请先按[题库下载说明](../README.md#2-下载题库)获取原题和辅助问题。[官方评分模块](VBench-2.0/vbench2/)使用按类别和原题匹配的辅助问题。生成器只读取原题。
+已在 Hugging Face 本地缓存中下载上述版本时，可省略 `--llava-dir`。请先按[题库下载说明](../README_ZH.md#2-下载题库)获取原题和辅助问题。[官方评分模块](VBench-2.0/vbench2/)使用按类别和原题匹配的辅助问题。生成器只读取原题。
 
 ### 判定与汇总
 

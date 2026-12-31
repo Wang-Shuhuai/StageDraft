@@ -12,7 +12,7 @@ PATTERNS = [
     "evaluation/VBench-2.0/vbench2/thermotics.py", "evaluation/VBench-2.0/vbench2/material.py",
     "assets/StageDraft.svg", "assets/StageDraft-wordmark.svg", "assets/motivation.png",
     "assets/framework.png", "NOTICE.md",
-    "README.md", ".env.example", ".gitignore", ".gitattributes", "pyproject.toml",
+    "README.md", "README_ZH.md", ".env.example", ".gitignore", ".gitattributes", "pyproject.toml",
     "configs/stagedraft.json", "configs/minimax_h3.json", "src/stagedraft/benchmarks.py",
     "instructions/*.txt", "instructions/*.json",
     "src/stagedraft/__init__.py", "src/stagedraft/__main__.py", "src/stagedraft/cli.py",
