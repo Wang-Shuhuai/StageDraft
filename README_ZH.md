@@ -17,6 +17,14 @@ StageDraft turns a text prompt into a 2D sketch and three stage captions. A froz
 
 StageDraft 把英文描述转成二维草稿和初态、过程、终态三段文字。冻结的 SigLIP 编码器与匹配头对照草稿和描述，按需补充拍摄提示并调整逐帧轮廓细节。MiniMax-H3 使用草稿和提示词生成视频。
 
+## 失重下的花生酱
+
+左侧是二维草稿，右侧是由草稿引导生成的视频。随着罐盖抬起，花生酱逐渐拉伸、分离，漂向四周。
+
+https://github.com/user-attachments/assets/7c0c843e-7148-4a23-bd3b-354dca097bef
+
+<p align="center"><a href="https://wang-shuhuai.github.io/StageDraft/zh.html?clip=V4#demo">互动对比</a> · <a href="https://wang-shuhuai.github.io/StageDraft/videos/V4.mp4">生成视频（MP4）</a> · <a href="https://wang-shuhuai.github.io/StageDraft/zh.html#results">实验结果</a></p>
+
 ## 研究动机
 
 <p align="center">

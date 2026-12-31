@@ -15,6 +15,14 @@
 
 StageDraft turns a text prompt into an animated 2D sketch and three captions describing the initial state, the interaction, and the outcome. A frozen SigLIP encoder and a small matching head compare the sketch with the captions. StageDraft uses the scores to adjust contour detail in each frame and add camera directions where needed. MiniMax-H3 then generates a video from the sketch and the text.
 
+## Peanut butter in space
+
+The 2D sketch on the left guides the video on the right. As the lid lifts, the peanut butter stretches, separates, and floats away.
+
+https://github.com/user-attachments/assets/7c0c843e-7148-4a23-bd3b-354dca097bef
+
+<p align="center"><a href="https://wang-shuhuai.github.io/StageDraft/?clip=V4#demo">Interactive comparison</a> · <a href="https://wang-shuhuai.github.io/StageDraft/videos/V4.mp4">Generated video (MP4)</a> · <a href="https://wang-shuhuai.github.io/StageDraft/#results">Benchmark results</a></p>
+
 ## Motivation
 
 <p align="center">
